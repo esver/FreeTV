@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Free TV (WebView)</string>
+    <string name="diagnostics_label">Sonde WebView</string>
+    <string name="secure_test_label">Test décodage sécurisé</string>
+    <string name="native_player_label">Lecteur DASH natif</string>
+    <string name="launcher_label">Chaines du direct</string>
+    <string name="parental_label">Code parental</string>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Android TV : pas d'écran tactile, Leanback facultatif pour pouvoir aussi l'installer ailleurs -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Selection des chaines du direct (liste navigable a la telecommande) -->
+        <activity
+            android:name=".ChannelLauncherActivity"
+            android:exported="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="@string/launcher_label"
+            android:screenOrientation="landscape" />
+
+        <!-- Ecran de diagnostic (lancé par adb, pas de icône dans le launcher) -->
+        <activity
+            android:name=".DiagnosticsActivity"
+            android:exported="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="@string/diagnostics_label"
+            android:screenOrientation="landscape" />
+
+        <!-- Mini-lecteur DASH natif : MediaDrm système + décodeur H.264 sécurisé (lancé par adb) -->
+        <activity
+            android:name=".NativePlayerActivity"
+            android:exported="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="@string/native_player_label"
+            android:screenOrientation="landscape" />
+
+        <!-- Saisie du code parental Free (posee sur le lecteur ou la grille) -->
+        <activity
+            android:name=".ParentalCodeActivity"
+            android:exported="false"
+            android:theme="@style/ParentalTheme"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="@string/parental_label"
+            android:screenOrientation="landscape" />
+
+        <!-- Test de la voie de décodage sécurisé (lancé par adb) -->
+        <activity
+            android:name=".SecureDecodeTestActivity"
+            android:exported="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="@string/secure_test_label"
+            android:screenOrientation="landscape" />
+    </application>
+</manifest>

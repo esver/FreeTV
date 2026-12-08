@@ -1,0 +1,20 @@
+# Sorties de build et caches
+.gradle/
+.gradle-home/
+.kotlin/
+build/
+app/build/
+local.properties
+
+# Cle de signature locale : a recrer (commande dans le README), sinon le build echoue
+keystore/
+
+# Genere par tools/chaine-map.py a partir du plan de service
+data/
+
+__pycache__/
+*.pyc
+
+# Images des chaines : marque de tiers, pas dans le depot. Une seule commande les ramene :
+#   bash tools/preparer-depot.sh
+freetv-webview/app/src/main/res/drawable-nodpi/chain_*

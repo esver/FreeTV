@@ -1,0 +1,20 @@
+Polices utilisees par la marque de l'application
+============================================================
+
+Roboto-Medium / Roboto-Light / Roboto-Bold / Roboto-Regular : copies depuis /system/fonts de la
+BRAVIA 2015 (adb pull /system/fonts/Roboto-Medium.ttf), parce que c'est exactement la fonte que
+Android 7 utilise pour rendre le titre « Free TV » de notre grille (Typeface.create
+("sans-serif-light", Typeface.BOLD) est mappe par AOSP sur Roboto-Medium). Le mot du logo est
+donc le meme dessin de lettres que l'interface, au pixel pres, sans devinette.
+
+Licence : Apache License 2.0 (champ 13 de la table de noms de chaque TTF, releve ci-dessous).
+Copie et redistribution libres, y compris modifiees, a condition de conserver l'avis de licence.
+
+Roboto-Bold.ttf      Roboto         Licensed under the Apache License, Version 2.0
+Roboto-Light.ttf     Roboto Light   Licensed under the Apache License, Version 2.0
+Roboto-Medium.ttf    Roboto Medium  Licensed under the Apache License, Version 2.0
+Roboto-Regular.ttf   Roboto         Licensed under the Apache License, Version 2.0
+
+Nunito : la police que l'APK officiel embarque (res/font/nunito_*.ttf) n'a PAS ete reprise.
+Elle est seulement signalee ici pour memoire ; notre interface reste sur la fonte du systeme.
+

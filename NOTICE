@@ -1,0 +1,49 @@
+Avis de licence — Free TV (lecteur du direct pour téléviseurs Android anciens)
+==============================================================================
+
+LE CODE EST SOUS GPL-3.0-OR-LATER
+---------------------------------
+Sources de l'application (app/src), scripts et genérateurs de tools/, scripts de
+build, documentation : Copyright (C) 2026 esver.
+
+Copie intégrale de la licence dans le fichier LICENSE. Si tu publies une version
+modifiée de ce code, la GPL-3.0 impose de la publier sous la meme licence, d'en
+conserver les avis de droit d'auteur et d'indiquer les modifications (article 5 b).
+
+CE QUI N'EST PAS SOUS CETTE LICENCE (et ne peut pas l'etre)
+-----------------------------------------------------------
+- Les 690 logos de chaines de app/src/main/res/drawable-nodpi/chain_*.png et .jpg :
+  images servies par le CDN de l'operateur et marques des chaine diffuseuses.
+  Ils se regenerent avec `python3 tools/logos-tv.py` ; un depot public a interet a
+  ne pas les contenir.
+- Les donnees du plan de service : noms, numeros, identifiants de flux et URL
+  (table embarquee app/src/main/java/local/freetvwebview/ChannelData.kt,
+  data/chaines.tsv, data/service-plan-*.json). Elles proviennent de
+  `api.oqee.net/api/v7/service_plan` et restent soumises aux droits de leur
+  producteur. Elles se regenerent avec `python3 tools/chaine-map.py`.
+- Les journaux de mesure (logs/), captures d'ecran et fragments de flux (samples/).
+- ref/oqee-officiel/ : decomposition de l'application officielle, gardee comme
+  documentation d'interoperalite. Ni notre code, ni a redistribuer.
+
+Ce projet n'est officialise, soutenu ni autorise par un operateur. Il ne donne de
+droit sur aucune marque, et son utilisation suppose un abonnement regulierement
+souscrit.
+
+DEPENDANCES ET EMPRUNTS SIGNALES
+--------------------------------
+- androidx.webkit 1.11.0 et androidx.recyclerview 1.3.2 (app/build.gradle.kts) :
+  Apache-2.0, telechargees au moment du build, non redistribuees dans le source.
+  Compatibles GPL-3.0.
+- gradle/wrapper/gradle-wrapper.jar : Gradle, Apache-2.0.
+- fonts/Roboto-*.ttf : Apache-2.0, copies depuis /system/fonts du teleiseur vise.
+  Redistribuees ici, donc l'avis fonts/LICENCE-Roboto.txt doit accompagner toute
+  redistribution.
+- app/src/main/assets/certs/isrgrootx1.pem : certificat racine public Let's Encrypt
+  (ISRG Root X1), publie par Let's Encrypt.
+
+EN-TETES
+--------
+Les fichiers sources de l'application et les scripts publies portent un en-tete
+court `SPDX-License-Identifier: GPL-3.0-or-later`. Son absence dans un fichier de
+l'arbre de developpement ne change rien : le depot est place sous GPL-3.0-or-later
+par le present avis et le fichier LICENSE.

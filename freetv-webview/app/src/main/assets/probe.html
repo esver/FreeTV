@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sonde medias</title>
+<style>
+ body{background:#121212;color:#e8e8e8;font-family:monospace;font-size:15px;margin:18px}
+ h1{font-size:20px} h2{font-size:16px;margin-top:14px;color:#7ec8ff}
+ .yes{color:#4caf50}.no{color:#ff5252}.na{color:#ffb74d}
+ pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Sonde WebView (codecs / MSE / EME)</h1>
+<div id="out"></div>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function line(html, text) {
+    out.insertAdjacentHTML('beforeend', html);
+    try { console.log('[probe] ' + (text || html.replace(/<[^>]*>/g, ''))); } catch (e) {}
+  }
+  function cls(v) { return v === true ? 'yes' : (v === false ? 'no' : 'na'); }
+  function mark(v) { return v === true ? 'OUI' : (v === false ? 'NON' : 'n/a'); }
+
+  line('<h2>Contexte</h2>');
+  line('<pre>' + navigator.userAgent + '</pre>', navigator.userAgent);
+  line('<pre>secureContext=' + (window.isSecureContext) + ' scheme=' + location.protocol + '</pre>');
+
+  line('<h2>API</h2>');
+  var apis = ['MediaSource', 'SourceBuffer', 'MediaSourceHandle', 'ManagedMediaSource', 'MediaKeySystemAccess', 'ReadableStream', 'WebAssembly', 'SharedArrayBuffer'];
+  for (var i = 0; i < apis.length; i++) {
+    var a = apis[i], ok = typeof window[a] === 'function';
+    line('<p class="' + cls(ok) + '">' + a + ' : ' + mark(ok) + '</p>');
+  }
+
+  var v = document.createElement('video');
+  line('<h2>canPlayType (lecteur simple)</h2>');
+  var simple = [
+    'video/mp4; codecs="avc1.42001E"',
+    'video/mp4; codecs="avc1.4d401f"',
+    'video/mp4; codecs="avc1.640028"',
+    'video/mp4; codecs="avc1.640034"',
+    'video/mp4; codecs="hvc1.1.6.L93.B0"',
+    'video/mp4; codecs="av01.0.08M.08"',
+    'application/x-mpegURL',
+    'application/vnd.apple.mpegurl'
+  ];
+  for (var s = 0; s < simple.length; s++) {
+    var r = '';
+    try { r = v.canPlayType(simple[s]); } catch (e) { r = 'EXCEPTION ' + e.message; }
+    var ok2 = (r === 'probably' || r === 'maybe');
+    line('<p class="' + cls(ok2) + '">' + simple[s] + ' : ' + (r || '(vide)') + '</p>');
+  }
+
+  if (typeof window.MediaSource === 'function') {
+    line('<h2>MediaSource.isTypeSupported (MSE / DASH)</h2>');
+    var mse = [
+      'video/mp4;codecs="avc1.42001E"',
+      'video/mp4;codecs="avc1.4d401f"',
+      'video/mp4;codecs="avc1.640028"',
+      'video/mp4;codecs="avc1.640034"',
+      'video/mp4;codecs="avc1.42001E,mp4a.40.2"',
+      'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+      'video/mp4;codecs="avc1.640028.1"',
+      'video/mp4;codecs="hvc1.1.6.L93.B0"',
+      'video/mp4;codecs="hev1.1.6.L93.B0"',
+      'video/mp4;codecs="av01.0.08M.08"',
+      'video/webm;codecs="vp8"',
+      'video/webm;codecs="vp9"',
+      'video/webm;codecs="vp9,opus"',
+      'video/webm;codecs="vp09.00.10.08"',
+      'audio/mp4;codecs="mp4a.40.2"',
+      'audio/mp4;codecs="ec-3"',
+      'audio/webm;codecs="vorbis"',
+      'audio/webm;codecs="opus"',
+      'video/mp4;codecs="avc1.640028/mp4a.40.2"'
+    ];
+    for (var m = 0; m < mse.length; m++) {
+      var ok3 = false;
+      try { ok3 = MediaSource.isTypeSupported(mse[m]); } catch (e) { ok3 = null; }
+      line('<p class="' + cls(ok3) + '">' + mse[m] + ' : ' + mark(ok3) + '</p>');
+    }
+
+    line('<h2>MediaSource.addSourceBuffer (test append)</h2>');
+    try {
+      var ms = new MediaSource();
+      ms.addEventListener('sourceopen', function () {
+        var tried = ['video/mp4;codecs="avc1.42001E"', 'video/mp4;codecs="avc1.640028"', 'video/mp4;codecs="avc1.640028,mp4a.40.2"'];
+        for (var t = 0; t < tried.length; t++) {
+          try {
+            var sb = ms.addSourceBuffer(tried[t]);
+            sb.addEventListener('error', function (t2) { return function () {
+              line('<p class="no">SourceBuffer error sur ' + t2 + ' (readyState=' + sb.readyState + ')</p>');
+            }; }(tried[t]));
+            sb.addEventListener('abort', function (t2) { return function () {
+              line('<p class="no">SourceBuffer abort sur ' + t2 + ' (readyState=' + sb.readyState + ')</p>');
+            }; }(tried[t]));
+            line('<p class="yes">addSourceBuffer(' + tried[t] + ') OK readyState=' + sb.readyState + '</p>');
+          } catch (e) {
+            line('<p class="no">addSourceBuffer(' + tried[t] + ') EXCEPTION ' + e.name + ': ' + e.message + '</p>');
+          }
+        }
+        try { ms.endOfStream(); } catch (e) {}
+      });
+      line('<pre>URL.createObjectURL(MediaSource) = ' + URL.createObjectURL(ms) + '</pre>');
+      v.src = URL.createObjectURL(ms);
+      document.body.appendChild(v);
+    } catch (e) {
+      line('<p class="no">MediaSource() EXCEPTION ' + e.name + ': ' + e.message + '</p>');
+    }
+  } else {
+    line('<p class="no">MediaSource indisponible : MSE impossible</p>');
+  }
+
+  line('<h2>EME (Widevine / ClearKey)</h2>');
+  if (!navigator.requestMediaKeySystemAccess) {
+    line('<p class="no">navigator.requestMediaKeySystemAccess absent : EME désactivé dans ce WebView</p>');
+  } else {
+    var keySystems = ['com.widevine.alpha', 'org.w3.clearkey'];
+    var videoCaps = ['video/mp4;codecs="avc1.42001E"', 'video/mp4;codecs="avc1.640028"'];
+    var audioCaps = ['audio/mp4;codecs="mp4a.40.2"'];
+    for (var k = 0; k < keySystems.length; k++) {
+      (function (ks) {
+        for (var c = 0; c < videoCaps.length; c++) {
+          var configs = [{
+            initDataTypes: ['cenc'],
+            videoCapabilities: [{ contentType: videoCaps[c] }],
+            audioCapabilities: [{ contentType: audioCaps[0] }]
+          }];
+          var p;
+          try { p = navigator.requestMediaKeySystemAccess(ks, configs); } catch (e) { p = Promise.reject(e); }
+          p.then(function (acc) {
+            line('<p class="yes">' + ks + ' + ' + videoCaps[c] + ' : ACCEPTE keySystem=' + acc.keySystem + '</p>');
+            try {
+              var kc = acc.createMediaKeySystem();
+              line('<pre>' + ks + ' session types=' + Object.keys(kc).join(',') + ' session=' + kc.createSession('temporary', null) + '</pre>');
+            } catch (e2) {
+              line('<p class="na">' + ks + ' createMediaKeySystem EXCEPTION ' + e2.name + ': ' + e2.message + '</p>');
+            }
+          }, function (err) {
+            line('<p class="no">' + ks + ' + ' + videoCaps[c] + ' : REFUSE ' + (err && (err.name + ': ' + err.message)) + '</p>');
+          });
+        }
+      })(keySystems[k]);
+    }
+  }
+
+  line('<h2>Fin</h2><p class="na">Journal complet dans logcat : adb logcat -s FreeTvWebView:V chromium:V</p>');
+})();
+</script>
+</body>
+</html>
